@@ -106,24 +106,28 @@ function HeroVideo() {
 
     video.defaultMuted = true;
     video.muted = true;
-    if (!video.paused) {
-      setIsPlaying(true);
+
+    if (!reduceMotion) {
+      video.play()?.catch(() => setIsPlaying(false));
     }
 
     if (!("IntersectionObserver" in window)) {
-      if (!reduceMotion) video.play().catch(() => setIsPlaying(false));
       return;
     }
 
+    let hasIntersected = false;
     const observer = new IntersectionObserver(
       ([entry]) => {
-        if (entry.isIntersecting && !reduceMotion) {
-          video.play().catch(() => setIsPlaying(false));
-        } else {
+        if (entry.isIntersecting) {
+          hasIntersected = true;
+          if (!reduceMotion) {
+            video.play()?.catch(() => setIsPlaying(false));
+          }
+        } else if (hasIntersected) {
           video.pause();
         }
       },
-      { threshold: 0.48 },
+      { threshold: 0.15 },
     );
 
     observer.observe(video);
@@ -135,7 +139,7 @@ function HeroVideo() {
     if (!video) return;
     video.defaultMuted = true;
     video.muted = true;
-    video.play().catch(() => setIsPlaying(false));
+    video.play()?.catch(() => setIsPlaying(false));
   };
 
   return (
@@ -153,9 +157,10 @@ function HeroVideo() {
           loop
           disableRemotePlayback
           disablePictureInPicture
-          preload="metadata"
+          preload="auto"
           aria-label="A student reading in a library"
           onPlay={() => setIsPlaying(true)}
+          onPlaying={() => setIsPlaying(true)}
           onPause={() => setIsPlaying(false)}
         />
         {!isPlaying && (
