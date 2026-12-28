@@ -1,7 +1,8 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type MouseEvent } from "react";
 import { motion, useReducedMotion } from "framer-motion";
 import { ArrowUpRight, Play } from "lucide-react";
 import Reveal from "./Reveal";
+import { HeroMonkey } from "./MonkeyBuddy";
 
 const stats = [
   { value: "1M+", caption: "Classes enrolled", tone: "blue" },
@@ -9,6 +10,90 @@ const stats = [
   { value: "1:1", caption: "Live classes", tone: "ink" },
   { value: "Free", caption: "Trial class", tone: "ink" },
 ];
+
+const preventAction = (event: MouseEvent<HTMLElement>) => {
+  event.preventDefault();
+};
+
+const ageLabelAnimation = {
+  initial: { opacity: 0, y: -118, rotate: 6 },
+  animate: {
+    opacity: [0, 1, 1],
+    y: [-118, 0, -16, 0, -5, 0, -1.5, 0],
+    rotate: [6, -18.5, -7, -14.8, -10.4, -12.6, -11.7, -12],
+  },
+  transition: {
+    opacity: { duration: 1.55, delay: 0.28, times: [0, 0.16, 1], ease: "easeOut" as const },
+    y: {
+      duration: 1.55,
+      delay: 0.28,
+      times: [0, 0.36, 0.52, 0.66, 0.78, 0.88, 0.94, 1],
+      ease: [
+        [0.55, 0, 1, 0.45],
+        "easeOut",
+        "easeIn",
+        "easeOut",
+        "easeIn",
+        "easeOut",
+        "easeIn",
+      ] as [
+        [number, number, number, number],
+        "easeOut",
+        "easeIn",
+        "easeOut",
+        "easeIn",
+        "easeOut",
+        "easeIn",
+      ],
+    },
+    rotate: {
+      duration: 1.55,
+      delay: 0.28,
+      times: [0, 0.36, 0.52, 0.66, 0.78, 0.88, 0.94, 1],
+      ease: "easeInOut" as const,
+    },
+  },
+};
+
+const classesLabelAnimation = {
+  initial: { opacity: 0, y: -136, rotate: 8 },
+  animate: {
+    opacity: [0, 1, 1],
+    y: [-136, 0, -21, 0, -7, 0, -2.2, 0],
+    rotate: [8, -17.5, -4, -13.2, -8.2, -10.8, -9.6, -10],
+  },
+  transition: {
+    opacity: { duration: 1.72, delay: 0.48, times: [0, 0.16, 1], ease: "easeOut" as const },
+    y: {
+      duration: 1.72,
+      delay: 0.48,
+      times: [0, 0.37, 0.53, 0.67, 0.79, 0.89, 0.95, 1],
+      ease: [
+        [0.55, 0, 1, 0.45],
+        "easeOut",
+        "easeIn",
+        "easeOut",
+        "easeIn",
+        "easeOut",
+        "easeIn",
+      ] as [
+        [number, number, number, number],
+        "easeOut",
+        "easeIn",
+        "easeOut",
+        "easeIn",
+        "easeOut",
+        "easeIn",
+      ],
+    },
+    rotate: {
+      duration: 1.72,
+      delay: 0.48,
+      times: [0, 0.37, 0.53, 0.67, 0.79, 0.89, 0.95, 1],
+      ease: "easeInOut" as const,
+    },
+  },
+};
 
 function HeroVideo() {
   const videoRef = useRef<HTMLVideoElement>(null);
@@ -40,35 +125,37 @@ function HeroVideo() {
     return () => observer.disconnect();
   }, [reduceMotion]);
 
-  const playVideo = () => {
-    const video = videoRef.current;
-    if (!video) return;
-    video.muted = true;
-    video.play().catch(() => setIsPlaying(false));
-  };
-
   return (
-    <div className="hero-video-frame">
-      <video
-        ref={videoRef}
-        className="hero-video"
-        src="/media/hero-video-muted.mp4"
-        poster="/media/hero-poster.webp"
-        muted
-        playsInline
-        loop
-        disableRemotePlayback
-        disablePictureInPicture
-        preload="metadata"
-        aria-label="A student reading in a library"
-        onPlay={() => setIsPlaying(true)}
-        onPause={() => setIsPlaying(false)}
-      />
-      {!isPlaying && (
-        <button className="hero-video__play" type="button" onClick={playVideo} aria-label="Play video">
-          <Play size={31} fill="currentColor" strokeWidth={1.2} aria-hidden="true" />
-        </button>
-      )}
+    <div className="hero-video-stage">
+      <HeroMonkey />
+      <div className="hero-video-frame">
+        <video
+          ref={videoRef}
+          className="hero-video"
+          src="/media/hero-video-muted.mp4"
+          poster="/media/hero-poster.webp"
+          muted
+          playsInline
+          loop
+          disableRemotePlayback
+          disablePictureInPicture
+          preload="metadata"
+          aria-label="A student reading in a library"
+          onPlay={() => setIsPlaying(true)}
+          onPause={() => setIsPlaying(false)}
+        />
+        {!isPlaying && (
+          <button
+            className="hero-video__play"
+            type="button"
+            onClick={preventAction}
+            aria-label="Play video"
+            aria-disabled="true"
+          >
+            <Play size={31} fill="currentColor" strokeWidth={1.2} aria-hidden="true" />
+          </button>
+        )}
+      </div>
     </div>
   );
 }
@@ -89,7 +176,13 @@ function LearnerProof() {
         In live one-to-one classes, your child practises public speaking, learns to
         organise ideas and gets feedback from a teacher.
       </p>
-      <a className="button button--small proof-button" href="#trial">
+      <a
+        className="button button--small proof-button"
+        role="button"
+        tabIndex={0}
+        aria-disabled="true"
+        onClick={preventAction}
+      >
         Book a free trial <ArrowUpRight size={13} strokeWidth={1.8} aria-hidden="true" />
       </a>
     </div>
@@ -110,17 +203,29 @@ export default function HeroSection() {
                 Speaks With Confidence.
                 <motion.span
                   className="hanging-label hanging-label--age"
-                  initial={reduceMotion ? false : { opacity: 0, y: -34, rotate: -2 }}
-                  animate={{ opacity: 1, y: 0, rotate: -12 }}
-                  transition={{ type: "spring", stiffness: 240, damping: 14, delay: 0.34 }}
+                  initial={reduceMotion ? false : ageLabelAnimation.initial}
+                  animate={
+                    reduceMotion
+                      ? { opacity: 1, y: 0, rotate: -12 }
+                      : ageLabelAnimation.animate
+                  }
+                  transition={
+                    reduceMotion ? { duration: 0 } : ageLabelAnimation.transition
+                  }
                 >
                   Ages 4-16
                 </motion.span>
                 <motion.span
                   className="hanging-label hanging-label--classes"
-                  initial={reduceMotion ? false : { opacity: 0, y: -42, rotate: 1 }}
-                  animate={{ opacity: 1, y: 0, rotate: -10 }}
-                  transition={{ type: "spring", stiffness: 230, damping: 13, delay: 0.52 }}
+                  initial={reduceMotion ? false : classesLabelAnimation.initial}
+                  animate={
+                    reduceMotion
+                      ? { opacity: 1, y: 0, rotate: -10 }
+                      : classesLabelAnimation.animate
+                  }
+                  transition={
+                    reduceMotion ? { duration: 0 } : classesLabelAnimation.transition
+                  }
                 >
                   1:1 Classes
                 </motion.span>

@@ -1,13 +1,14 @@
-import { useState, type FormEvent } from "react";
+import { type FormEvent, type MouseEvent } from "react";
 import { ArrowUpRight } from "lucide-react";
 import Reveal from "./Reveal";
 
-export default function TrialSection() {
-  const [submitted, setSubmitted] = useState(false);
+const preventAction = (event: MouseEvent<HTMLElement>) => {
+  event.preventDefault();
+};
 
+export default function TrialSection() {
   const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
-    setSubmitted(true);
   };
 
   return (
@@ -29,7 +30,7 @@ export default function TrialSection() {
 
             <div className="trial-form-card">
               <h3>Book a free trial</h3>
-              <form onSubmit={handleSubmit} onChange={() => setSubmitted(false)}>
+              <form onSubmit={handleSubmit}>
                 <label className="form-field">
                   <span>Parent name</span>
                   <input name="parentName" type="text" placeholder="Enter your name" autoComplete="name" required />
@@ -59,15 +60,15 @@ export default function TrialSection() {
                     ))}
                   </select>
                 </label>
-                <button className="button trial-submit" type="submit">
-                  {submitted ? "Request received" : "Book a free trial"}
+                <button
+                  className="button trial-submit"
+                  type="button"
+                  aria-disabled="true"
+                  onClick={preventAction}
+                >
+                  Book a free trial
                   <ArrowUpRight size={15} strokeWidth={1.8} aria-hidden="true" />
                 </button>
-                {submitted && (
-                  <span className="form-status" role="status" aria-live="polite">
-                    Thank you.
-                  </span>
-                )}
               </form>
             </div>
           </div>

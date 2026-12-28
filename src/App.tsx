@@ -1,3 +1,4 @@
+import { MotionConfig } from "framer-motion";
 import SiteFooter from "./components/SiteFooter";
 import SiteHeader from "./components/SiteHeader";
 import HeroSection from "./components/HeroSection";
@@ -11,7 +12,7 @@ import TrialSection from "./components/TrialSection";
 
 export default function App() {
   return (
-    <>
+    <MotionConfig reducedMotion="user">
       <SiteHeader />
       <main>
         <HeroSection />
@@ -22,6 +23,6 @@ export default function App() {
         <TrialSection />
       </main>
       <SiteFooter />
-    </>
+    </MotionConfig>
   );
 }

@@ -1,17 +1,23 @@
+import type { MouseEvent } from "react";
+
 const courseLinks = [
-  { label: "Public Speaking & Writing", href: "#courses" },
-  { label: "Spoken English", href: "#courses" },
-  { label: "Phonics", href: "#courses" },
-  { label: "Maths", href: "#courses" },
+  { label: "Public Speaking & Writing" },
+  { label: "Spoken English" },
+  { label: "Phonics" },
+  { label: "Maths" },
 ];
 
 const companyLinks = [
-  { label: "Careers", href: "https://www.planetspark.in/careers" },
-  { label: "Teach With Us", href: "https://www.planetspark.in/teacher" },
-  { label: "Blog", href: "https://www.planetspark.in/blogs" },
-  { label: "Shop", href: "https://www.planetspark.in/shop" },
-  { label: "Contact", href: "https://www.planetspark.in/contact" },
+  { label: "Careers" },
+  { label: "Teach With Us" },
+  { label: "Blog" },
+  { label: "Shop" },
+  { label: "Contact" },
 ];
+
+const preventAction = (event: MouseEvent<HTMLElement>) => {
+  event.preventDefault();
+};
 
 export default function SiteFooter() {
   return (
@@ -19,7 +25,14 @@ export default function SiteFooter() {
       <div className="container">
         <div className="footer-main">
           <div className="footer-brand">
-            <a className="brand-link footer-brand__logo" href="#home" aria-label="PlanetSpark home">
+            <a
+              className="brand-link footer-brand__logo"
+              role="link"
+              tabIndex={0}
+              aria-disabled="true"
+              onClick={preventAction}
+              aria-label="PlanetSpark home"
+            >
               <img
                 src="/media/planetspark-logo.png"
                 alt="PlanetSpark"
@@ -35,7 +48,16 @@ export default function SiteFooter() {
             <h2>Courses</h2>
             <ul>
               {courseLinks.map((link) => (
-                <li key={link.label}><a href={link.href}>{link.label}</a></li>
+                <li key={link.label}>
+                  <a
+                    role="link"
+                    tabIndex={0}
+                    aria-disabled="true"
+                    onClick={preventAction}
+                  >
+                    {link.label}
+                  </a>
+                </li>
               ))}
             </ul>
           </div>
@@ -44,7 +66,16 @@ export default function SiteFooter() {
             <h2>PlanetSpark</h2>
             <ul>
               {companyLinks.map((link) => (
-                <li key={link.label}><a href={link.href}>{link.label}</a></li>
+                <li key={link.label}>
+                  <a
+                    role="link"
+                    tabIndex={0}
+                    aria-disabled="true"
+                    onClick={preventAction}
+                  >
+                    {link.label}
+                  </a>
+                </li>
               ))}
             </ul>
           </div>

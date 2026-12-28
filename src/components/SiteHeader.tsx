@@ -1,14 +1,13 @@
-import { useEffect, useState } from "react";
-import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
-import { ArrowUpRight, ChevronDown, Menu, X } from "lucide-react";
+import { useEffect, useState, type MouseEvent } from "react";
+import { ArrowUpRight, ChevronDown, Menu } from "lucide-react";
 import { navLinks } from "../data/homepage";
 
-const loginHref = "https://www.planetspark.in/account/sign_in";
+const preventAction = (event: MouseEvent<HTMLElement>) => {
+  event.preventDefault();
+};
 
 export default function SiteHeader() {
   const [scrolled, setScrolled] = useState(false);
-  const [menuOpen, setMenuOpen] = useState(false);
-  const reduceMotion = useReducedMotion();
 
   useEffect(() => {
     const updateScrollState = () => setScrolled(window.scrollY > 18);
@@ -17,12 +16,17 @@ export default function SiteHeader() {
     return () => window.removeEventListener("scroll", updateScrollState);
   }, []);
 
-  const closeMenu = () => setMenuOpen(false);
-
   return (
     <header className={`site-header${scrolled ? " is-scrolled" : ""}`}>
       <div className="site-header__inner container">
-        <a className="brand-link" href="#home" onClick={closeMenu} aria-label="PlanetSpark home">
+        <a
+          className="brand-link"
+          role="link"
+          tabIndex={0}
+          aria-disabled="true"
+          onClick={preventAction}
+          aria-label="PlanetSpark home"
+        >
           <img
             src="/media/planetspark-logo.png"
             alt="PlanetSpark"
@@ -36,7 +40,10 @@ export default function SiteHeader() {
           {navLinks.map((link, index) => (
             <a
               className={`desktop-nav__link${index === 0 ? " is-active" : ""}`}
-              href={link.href}
+              role="link"
+              tabIndex={0}
+              aria-disabled="true"
+              onClick={preventAction}
               key={link.label}
             >
               {link.label}
@@ -46,48 +53,36 @@ export default function SiteHeader() {
         </nav>
 
         <div className="site-header__actions">
-          <a className="login-link" href={loginHref}>
+          <a
+            className="login-link"
+            role="link"
+            tabIndex={0}
+            aria-disabled="true"
+            onClick={preventAction}
+          >
             Login <ArrowUpRight size={13} strokeWidth={1.8} aria-hidden="true" />
           </a>
-          <a className="button button--small header-trial" href="#trial">
+          <a
+            className="button button--small header-trial"
+            role="button"
+            tabIndex={0}
+            aria-disabled="true"
+            onClick={preventAction}
+          >
             Book a free trial <ArrowUpRight size={13} strokeWidth={1.8} aria-hidden="true" />
           </a>
           <button
             className="mobile-menu-toggle"
             type="button"
-            aria-label={menuOpen ? "Close navigation" : "Open navigation"}
-            aria-expanded={menuOpen}
-            aria-controls="mobile-navigation"
-            onClick={() => setMenuOpen((open) => !open)}
+            aria-label="Open navigation"
+            aria-expanded={false}
+            aria-disabled="true"
+            onClick={preventAction}
           >
-            {menuOpen ? <X size={20} /> : <Menu size={20} />}
+            <Menu size={20} />
           </button>
         </div>
       </div>
-
-      <AnimatePresence initial={false}>
-        {menuOpen && (
-          <motion.nav
-            id="mobile-navigation"
-            className="mobile-nav container"
-            aria-label="Mobile navigation"
-            initial={reduceMotion ? false : { opacity: 0, height: 0, y: -8 }}
-            animate={{ opacity: 1, height: "auto", y: 0 }}
-            exit={reduceMotion ? undefined : { opacity: 0, height: 0, y: -8 }}
-            transition={{ duration: reduceMotion ? 0 : 0.22, ease: "easeOut" }}
-          >
-            {navLinks.map((link) => (
-              <a href={link.href} key={link.label} onClick={closeMenu}>
-                {link.label}
-                {link.dropdown && <ChevronDown size={14} aria-hidden="true" />}
-              </a>
-            ))}
-            <a className="mobile-nav__login" href={loginHref} onClick={closeMenu}>
-              Login <ArrowUpRight size={14} aria-hidden="true" />
-            </a>
-          </motion.nav>
-        )}
-      </AnimatePresence>
     </header>
   );
 }

@@ -1,11 +1,41 @@
-import { useState } from "react";
-import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
+import { useState, type MouseEvent } from "react";
+import { motion, useReducedMotion } from "framer-motion";
 import { Plus } from "lucide-react";
 import { confidenceMoments, courses, faqs, lessonSteps } from "../data/homepage";
+import { useCanHover } from "../utils/useCanHover";
+import { CardMonkey } from "./MonkeyBuddy";
 import Reveal from "./Reveal";
+
+const preventAction = (event: MouseEvent<HTMLElement>) => {
+  event.preventDefault();
+};
+
+const cardMotionProfiles = [
+  {
+    hover: { y: -9, scale: 1.022, rotate: -1.1 },
+    badgeHover: { y: -1, scale: 1.04, rotate: -1.5 },
+    spring: { type: "spring" as const, stiffness: 280, damping: 20, mass: 0.85 },
+  },
+  {
+    hover: { y: -8, scale: 1.018, rotate: 1.2 },
+    badgeHover: { y: -2, scale: 1.03, rotate: 2 },
+    spring: { type: "spring" as const, stiffness: 265, damping: 19, mass: 0.88 },
+  },
+  {
+    hover: { y: -10, scale: 1.024, rotate: -1.4 },
+    badgeHover: { y: -1, scale: 1.06, rotate: -2 },
+    spring: { type: "spring" as const, stiffness: 295, damping: 18, mass: 0.82 },
+  },
+  {
+    hover: { y: -8, scale: 1.02, rotate: 1.0 },
+    badgeHover: { y: -2, scale: 1.05, rotate: 1.2 },
+    spring: { type: "spring" as const, stiffness: 270, damping: 21, mass: 0.86 },
+  },
+];
 
 export function ConfidenceSection() {
   const reduceMotion = useReducedMotion();
+  const canHover = useCanHover();
 
   return (
     <section className="confidence-section container" id="confidence">
@@ -26,7 +56,7 @@ export function ConfidenceSection() {
           <Reveal delay={index * 0.08} key={moment.title}>
             <motion.div
               className={`confidence-moment confidence-moment--${moment.tone}`}
-              whileHover={reduceMotion ? undefined : { y: -3 }}
+              whileHover={reduceMotion || !canHover ? undefined : { y: -3 }}
               transition={{ duration: 0.2 }}
             >
               <span className="confidence-moment__tag">{moment.label}</span>
@@ -44,6 +74,9 @@ export function ConfidenceSection() {
 
 export function CoursesSection() {
   const reduceMotion = useReducedMotion();
+  const canHover = useCanHover();
+  const [hoveredIndex, setHoveredIndex] = useState<number | null>(null);
+  const enableHoverMotion = canHover && !reduceMotion;
 
   return (
     <section className="courses-section" id="courses">
@@ -62,25 +95,47 @@ export function CoursesSection() {
         </div>
 
         <div className="course-grid">
-          {courses.map((course, index) => (
-            <Reveal delay={index * 0.06} key={course.title}>
-              <motion.a
-                className={`course-card course-card--${course.tone}`}
-                href="#trial"
-                whileHover={reduceMotion ? undefined : { y: -7, scale: 1.012 }}
-                whileTap={reduceMotion ? undefined : { scale: 0.99 }}
-                transition={{ type: "spring", stiffness: 300, damping: 22 }}
-                aria-label={`${course.title}, ${course.age}. Book a free trial.`}
-              >
-                <span className="course-card__topline">
-                  <span className="course-card__category">{course.category}</span>
-                  <span className="course-card__age">{course.age}</span>
-                </span>
-                <span className="course-card__title">{course.title}</span>
-                <span className="course-card__copy">{course.copy}</span>
-              </motion.a>
-            </Reveal>
-          ))}
+          {courses.map((course, index) => {
+            const profile = cardMotionProfiles[index % cardMotionProfiles.length];
+            const isHovered = enableHoverMotion && hoveredIndex === index;
+
+            return (
+              <Reveal delay={index * 0.06} key={course.title}>
+                <motion.a
+                  className={`course-card course-card--${course.tone}`}
+                  role="link"
+                  tabIndex={0}
+                  aria-disabled="true"
+                  onClick={preventAction}
+                  onMouseEnter={() => {
+                    if (enableHoverMotion) setHoveredIndex(index);
+                  }}
+                  onMouseLeave={() => setHoveredIndex(null)}
+                  animate={isHovered ? profile.hover : { y: 0, scale: 1, rotate: 0 }}
+                  transition={reduceMotion ? { duration: 0 } : profile.spring}
+                  aria-label={`${course.title}, ${course.age}.`}
+                >
+                  <span className="course-card__topline">
+                    <span className="course-card__category">{course.category}</span>
+                    <motion.span
+                      className="course-card__age"
+                      animate={
+                        isHovered
+                          ? profile.badgeHover
+                          : { y: 0, scale: 1, rotate: 0 }
+                      }
+                      transition={reduceMotion ? { duration: 0 } : profile.spring}
+                    >
+                      {course.age}
+                    </motion.span>
+                  </span>
+                  <span className="course-card__title">{course.title}</span>
+                  <span className="course-card__copy">{course.copy}</span>
+                  {index === 0 && <CardMonkey active={isHovered} />}
+                </motion.a>
+              </Reveal>
+            );
+          })}
         </div>
       </div>
     </section>
@@ -89,6 +144,7 @@ export function CoursesSection() {
 
 export function LessonSection() {
   const reduceMotion = useReducedMotion();
+  const canHover = useCanHover();
 
   return (
     <section className="lesson-section container" id="lesson">
@@ -117,7 +173,7 @@ export function LessonSection() {
             <Reveal delay={index * 0.06} key={step.title}>
               <motion.div
                 className="lesson-step"
-                whileHover={reduceMotion ? undefined : { x: 4 }}
+                whileHover={reduceMotion || !canHover ? undefined : { x: 4 }}
                 transition={{ duration: 0.18 }}
               >
                 <span className="lesson-step__number">0{index + 1}</span>
@@ -135,9 +191,6 @@ export function LessonSection() {
 }
 
 export function FaqSection() {
-  const [openIndex, setOpenIndex] = useState<number | null>(null);
-  const reduceMotion = useReducedMotion();
-
   return (
     <section className="faq-section" id="faq">
       <div className="faq-layout container">
@@ -152,47 +205,24 @@ export function FaqSection() {
         <Reveal className="faq-panel-wrap" delay={0.08}>
           <div className="faq-panel">
             {faqs.map((faq, index) => {
-              const isOpen = openIndex === index;
               const questionId = `faq-question-${index + 1}`;
-              const answerId = `faq-answer-${index + 1}`;
 
               return (
-                <div className={`faq-item${isOpen ? " is-open" : ""}`} key={faq.question}>
+                <div className="faq-item" key={faq.question}>
                   <button
                     className="faq-item__trigger"
                     id={questionId}
                     type="button"
-                    aria-expanded={isOpen}
-                    aria-controls={answerId}
-                    onClick={() => setOpenIndex(isOpen ? null : index)}
+                    aria-expanded={false}
+                    aria-disabled="true"
+                    onClick={preventAction}
                   >
                     <span className="faq-item__number">0{index + 1}</span>
                     <span className="faq-item__question">{faq.question}</span>
-                    <motion.span
-                      className="faq-item__icon"
-                      animate={{ rotate: isOpen ? 45 : 0 }}
-                      transition={{ duration: reduceMotion ? 0 : 0.22 }}
-                      aria-hidden="true"
-                    >
+                    <span className="faq-item__icon" aria-hidden="true">
                       <Plus size={18} strokeWidth={1.8} />
-                    </motion.span>
+                    </span>
                   </button>
-                  <AnimatePresence initial={false}>
-                    {isOpen && (
-                      <motion.div
-                        className="faq-item__answer-wrap"
-                        id={answerId}
-                        role="region"
-                        aria-labelledby={questionId}
-                        initial={reduceMotion ? false : { height: 0, opacity: 0 }}
-                        animate={{ height: "auto", opacity: 1 }}
-                        exit={{ height: 0, opacity: 0 }}
-                        transition={{ duration: reduceMotion ? 0 : 0.28, ease: "easeInOut" }}
-                      >
-                        <p className="faq-item__answer">{faq.answer}</p>
-                      </motion.div>
-                    )}
-                  </AnimatePresence>
                 </div>
               );
             })}
