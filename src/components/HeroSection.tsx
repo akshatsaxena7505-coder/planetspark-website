@@ -104,7 +104,12 @@ function HeroVideo() {
     const video = videoRef.current;
     if (!video) return;
 
+    video.defaultMuted = true;
     video.muted = true;
+    if (!video.paused) {
+      setIsPlaying(true);
+    }
+
     if (!("IntersectionObserver" in window)) {
       if (!reduceMotion) video.play().catch(() => setIsPlaying(false));
       return;
@@ -125,6 +130,14 @@ function HeroVideo() {
     return () => observer.disconnect();
   }, [reduceMotion]);
 
+  const playVideo = () => {
+    const video = videoRef.current;
+    if (!video) return;
+    video.defaultMuted = true;
+    video.muted = true;
+    video.play().catch(() => setIsPlaying(false));
+  };
+
   return (
     <div className="hero-video-stage">
       <HeroMonkey />
@@ -132,8 +145,9 @@ function HeroVideo() {
         <video
           ref={videoRef}
           className="hero-video"
-          src="/media/hero-video-muted.mp4"
-          poster="/media/hero-poster.webp"
+          src={`${import.meta.env.BASE_URL}media/hero-video-muted.mp4`}
+          poster={`${import.meta.env.BASE_URL}media/hero-poster.webp`}
+          autoPlay
           muted
           playsInline
           loop
@@ -148,9 +162,8 @@ function HeroVideo() {
           <button
             className="hero-video__play"
             type="button"
-            onClick={preventAction}
+            onClick={playVideo}
             aria-label="Play video"
-            aria-disabled="true"
           >
             <Play size={31} fill="currentColor" strokeWidth={1.2} aria-hidden="true" />
           </button>
