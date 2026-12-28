@@ -28,7 +28,7 @@ export default function SiteHeader() {
           aria-label="PlanetSpark home"
         >
           <img
-            src={`${import.meta.env.BASE_URL}media/planetspark-logo.png`}
+            src={import.meta.env.BASE_URL + "media/planetspark-logo.png"}
             alt="PlanetSpark"
             width="1957"
             height="461"

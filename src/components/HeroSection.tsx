@@ -149,8 +149,8 @@ function HeroVideo() {
         <video
           ref={videoRef}
           className="hero-video"
-          src={`${import.meta.env.BASE_URL}media/hero-video-muted.mp4`}
-          poster={`${import.meta.env.BASE_URL}media/hero-poster.webp`}
+          src={import.meta.env.BASE_URL + "media/hero-video-muted.mp4"}
+          poster={import.meta.env.BASE_URL + "media/hero-poster.webp"}
           autoPlay
           muted
           playsInline
